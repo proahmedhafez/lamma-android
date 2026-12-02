@@ -1,4 +1,5 @@
 /*
+
  * Copyright 2023 Signal Messenger, LLC
  * SPDX-License-Identifier: AGPL-3.0-only
  */
@@ -2288,6 +2289,7 @@ class ConversationFragment :
     val titleView = binding.conversationTitleView.root
 
     titleView.setTitle(Glide.with(this), recipient)
+    titleView.setVerified(!recipient.isGroup && im.molly.app.VerifiedUsers.isVerified(requireContext(), recipient))
 
     if (recipient.expiresInSeconds > 0) {
       titleView.showExpiring(recipient)
