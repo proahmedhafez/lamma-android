@@ -84,7 +84,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical|start"
             android:layout_marginEnd="2dp"
-            android:tint="?attr/colorOnSurfaceVariant"
+            android:tint="@color/core_ultramarine"
             android:visibility="gone"
             app:srcCompat="@drawable/ic_safety_number_compact_16"
             tools:visibility="visible" />
