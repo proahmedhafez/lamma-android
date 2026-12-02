@@ -1,0 +1,27 @@
+version: 2.1
+jobs:
+  build:
+    machine:
+      image: ubuntu-2404:2024.08.1
+      resource_class: large
+    steps:
+      - checkout
+      - run:
+          name: Prepare CI environment
+          working_directory: reproducible-builds
+          command: cp -v ci/beta-stable.env .env
+      - run:
+          name: Build Docker image
+          working_directory: reproducible-builds
+          no_output_timeout: 90m
+          command: docker compose build
+      - run:
+          name: Assemble APK (unsigned)
+          working_directory: reproducible-builds
+          no_output_timeout: 90m
+          command: |
+            set -a && . ./.env && set +a
+            mkdir -p certs outputs
+            docker compose run assemble
+      - store_artifacts:
+          path: reproducible-builds/outputs/apk
