@@ -45,7 +45,7 @@ object ChatColorsPalette {
       ChatColors.Id.BuiltIn,
       ChatColors.LinearGradient(
         180f,
-        intArrayOf(0xFF0A84FF.toInt(), 0xFF0066FF.toInt()),
+        intArrayOf(0xFF0A84FF.toInt(), 0xFF0D9488.toInt()),
         floatArrayOf(0f, 1f)
       )
     )
