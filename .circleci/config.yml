@@ -4,6 +4,10 @@ jobs:
     machine:
       image: ubuntu-2404:2024.08.1
       resource_class: large
+    environment:
+      DOCKER_BUILDKIT: "1"
+      COMPOSE_DOCKER_CLI_BUILD: "1"
+      BUILDKIT_PROGRESS: plain
     steps:
       - checkout
       - run:
