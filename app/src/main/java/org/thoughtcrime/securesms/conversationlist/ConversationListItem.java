@@ -252,6 +252,8 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
       SpanUtil.appendCenteredImageSpan(suffix, drawable, 16, 16);
     }
 
+    suffix = lammaVerifiedSuffix(suffix, recipient.get());
+
     if (highlightSubstring != null) {
       String name = recipient.get().isSelf() ? getContext().getString(R.string.note_to_self) : recipient.get().getDisplayName(getContext());
 
@@ -319,7 +321,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     joinMembersDisposable.dispose();
     setSubjectViewText(null);
 
-    fromView.setText(recipient.get(), recipient.get().getDisplayName(getContext()), null, false);
+    fromView.setText(recipient.get(), recipient.get().getDisplayName(getContext()), lammaVerifiedSuffix(null, recipient.get()), false);
     CharSequence snippet = SearchUtil.getHighlightedSpan(locale, searchStyleFactory, messageResult.getBodySnippet(), highlightSubstring, SearchUtil.MATCH_ALL);
     snippet = createGroupMessageUpdateString(getContext(), snippet, messageResult.getMessageRecipient());
     setSubjectViewText(snippet);
@@ -589,12 +591,22 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
       } else {
         name = recipient.getDisplayName(getContext());
       }
-      fromView.setText(recipient, SearchUtil.getHighlightedSpan(locale, searchStyleFactory, new SpannableString(name), highlightSubstring, SearchUtil.MATCH_ALL), null, thread != null, false, thread != null && thread.isPinned());
+      fromView.setText(recipient, SearchUtil.getHighlightedSpan(locale, searchStyleFactory, new SpannableString(name), highlightSubstring, SearchUtil.MATCH_ALL), lammaVerifiedSuffix(null, recipient), thread != null, false, thread != null && thread.isPinned());
     } else {
-      fromView.setText(recipient, recipient.getDisplayName(getContext()), null, true, false, thread != null && thread.isPinned());
+      fromView.setText(recipient, recipient.getDisplayName(getContext()), lammaVerifiedSuffix(null, recipient), true, false, thread != null && thread.isPinned());
     }
     contactPhotoImage.setAvatar(requestManager, recipient, !batchMode, false);
     setBadgeFromRecipient(recipient);
+  }
+
+  private @Nullable SpannableStringBuilder lammaVerifiedSuffix(@Nullable SpannableStringBuilder suffix, @NonNull Recipient recipient) {
+    if (!im.molly.app.VerifiedUsers.isVerified(getContext(), recipient)) {
+      return suffix;
+    }
+    SpannableStringBuilder out      = suffix == null ? new SpannableStringBuilder() : suffix;
+    Drawable               drawable = ContextUtil.requireDrawable(getContext(), R.drawable.ic_lamma_verified_16);
+    SpanUtil.appendCenteredImageSpan(out, drawable, 16, 16);
+    return out;
   }
 
   private static @NonNull LiveData<SpannableString> getThreadDisplayBody(@NonNull Context context,
