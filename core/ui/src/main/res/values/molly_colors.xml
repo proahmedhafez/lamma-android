@@ -237,19 +237,19 @@
 
     <!-- core_colors.xml -->
 
-    <color name="molly_core_ultramarine">#7152FF</color>
+    <color name="molly_core_ultramarine">#0D9488</color>
     <color name="stock_core_ultramarine">#2C6BED</color>
 
-    <color name="molly_core_ultramarine_dark">#4924F1</color>
+    <color name="molly_core_ultramarine_dark">#0F766E</color>
     <color name="stock_core_ultramarine_dark">#1851B4</color>
 
-    <color name="molly_core_ultramarine_icon">#7051FF</color>   <!-- Variant of #7152FF -->
+    <color name="molly_core_ultramarine_icon">#0D9488</color>   <!-- Variant of #7152FF -->
     <color name="stock_core_ultramarine_icon">#3A76F0</color>
 
-    <color name="molly_core_ultramarine_light">#8F77FF</color>
+    <color name="molly_core_ultramarine_light">#2DD4BF</color>
     <color name="stock_core_ultramarine_light">#6191F3</color>
 
-    <color name="molly_core_ultramarine_medium">#C4B7FF</color>
+    <color name="molly_core_ultramarine_medium">#99F6E4</color>
     <color name="stock_core_ultramarine_medium">#B0C8F9</color>
 
     <color name="molly_core_green">#4CAF50</color>
