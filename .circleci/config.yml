@@ -13,7 +13,9 @@ jobs:
       - run:
           name: Prepare CI environment
           working_directory: reproducible-builds
-          command: cp -v ci/beta-stable.env .env
+          command: |
+            cp -v ci/beta-stable.env .env
+            sed -i "1i # syntax=docker/dockerfile:1" ../Dockerfile
       - run:
           name: Build Docker image
           working_directory: reproducible-builds
