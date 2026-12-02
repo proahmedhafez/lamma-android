@@ -1,0 +1,3 @@
+# Lamma verified users. Format: display name:sha256(E.164 number)
+# Numbers are stored hashed only; never add a plain phone number here.
+أحمد عبد الحافظ:2c205bf88afd6b701f03b0e5ef592765cf70a98bc6f9ec352a3e8d989028d871
