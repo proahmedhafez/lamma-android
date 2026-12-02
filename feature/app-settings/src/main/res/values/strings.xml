@@ -540,6 +540,8 @@
     <string name="HelpFragment__licenced_under_the_agplv3">Licensed under the GNU AGPLv3</string>
     <!-- Non-English translations should use "Signal is a nonprofit." instead, dropping the 501c3 reference. -->
     <string name="HelpSettingsFragment__signal_is_a_501c3">Signal is a 501c3 nonprofit</string>
+    <!-- Lamma: bilingual rights line shown in the Help footer -->
+    <string name="HelpFragment__copyright_lamma">جميع الحقوق محفوظة © أحمد عبد الحافظ\nAll rights reserved © Ahmed Abdelhafez</string>
 
     <!-- AppIconTutorialScreen -->
     <!-- Visible warning label for the limitations of changing the app icon. -->
