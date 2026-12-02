@@ -39,8 +39,16 @@ object ChatColorsPalette {
     @JvmField
     val BLUE = ChatColors.forColor(ChatColors.Id.BuiltIn, 0xFF336BA3.toInt())
 
+    // BRAND: default bubble restyled as an iMessage-like blue gradient
     @JvmField
-    val ULTRAMARINE = ChatColors.forColor(ChatColors.Id.BuiltIn, 0xFF6448E5.toInt())
+    val ULTRAMARINE = ChatColors.forGradient(
+      ChatColors.Id.BuiltIn,
+      ChatColors.LinearGradient(
+        180f,
+        intArrayOf(0xFF0A84FF.toInt(), 0xFF0066FF.toInt()),
+        floatArrayOf(0f, 1f)
+      )
+    )
 
     @JvmField
     val VIOLET = ChatColors.forColor(ChatColors.Id.BuiltIn, 0xFF9932CB.toInt())
