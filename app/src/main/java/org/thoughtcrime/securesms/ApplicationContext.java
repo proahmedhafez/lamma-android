@@ -19,6 +19,7 @@ package org.thoughtcrime.securesms;
 import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.os.Build;
 import android.content.Intent;
 import android.content.IntentFilter;
 
@@ -152,6 +153,12 @@ import java.security.Security;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import im.molly.app.base.ApkInfo;
 import im.molly.app.base.ApplicationInstance;
@@ -188,6 +195,8 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
   @Override
   public void onCreate() {
+    installLammaCrashHandler(this);
+
     PartAuthorityUris.init(BuildConfig.APPLICATION_ID);
 
     initializeLogging(true);
@@ -285,6 +294,8 @@ public class ApplicationContext extends Application implements AppForegroundObse
               .addPostRender(() -> AppDependencies.getPinnedMessageManager().scheduleIfNecessary())
               .addPostRender(() -> AppDependencies.getUnreadReminderManager().scheduleIfNecessary())
               .execute();
+
+    installLammaCrashHandler(this);
 
     Log.d(TAG, "onCreateUnlock() took " + (System.currentTimeMillis() - startTime) + " ms");
     SignalLocalMetrics.ColdStart.onApplicationCreateFinished();
@@ -594,6 +605,12 @@ public class ApplicationContext extends Application implements AppForegroundObse
       return;
     }
 
+    // Lamma: this build has no Firebase project of its own, so FCM cannot deliver.
+    if (SignalStore.settings().getPreferredNotificationMethod() != NotificationDeliveryMethod.WEBSOCKET) {
+      Log.i(TAG, "Lamma: switching notification delivery to WebSocket.");
+      SignalStore.settings().setPreferredNotificationMethod(NotificationDeliveryMethod.WEBSOCKET);
+    }
+
     NotificationDeliveryMethod method = SignalStore.settings().getPreferredNotificationMethod();
 
     boolean fcmEnabled         = SignalStore.account().isFcmEnabled();
@@ -810,5 +827,65 @@ public class ApplicationContext extends Application implements AppForegroundObse
   }
 
   private static class ProviderInitializationException extends RuntimeException {
+  }
+
+  /**
+   * Lamma: records uncaught exceptions to a file the user can send us, then defers to
+   * whatever handler was installed before (Signal's own reporting still runs).
+   */
+  private static void installLammaCrashHandler(@NonNull Context context) {
+    Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+
+    if (previous instanceof LammaCrashHandler) {
+      return;
+    }
+
+    Thread.setDefaultUncaughtExceptionHandler(new LammaCrashHandler(context.getApplicationContext(), previous));
+  }
+
+  private static final class LammaCrashHandler implements Thread.UncaughtExceptionHandler {
+
+    private final Context                        context;
+    private final Thread.UncaughtExceptionHandler previous;
+
+    LammaCrashHandler(@NonNull Context context, @Nullable Thread.UncaughtExceptionHandler previous) {
+      this.context  = context;
+      this.previous = previous;
+    }
+
+    @Override
+    public void uncaughtException(@NonNull Thread thread, @NonNull Throwable throwable) {
+      writeCrashReport(thread, throwable);
+
+      if (previous != null) {
+        previous.uncaughtException(thread, throwable);
+      }
+    }
+
+    private void writeCrashReport(@NonNull Thread thread, @NonNull Throwable throwable) {
+      if (context == null) {
+        return;
+      }
+
+      try {
+        File dir = context.getExternalFilesDir(null);
+        if (dir == null) {
+          dir = context.getFilesDir();
+        }
+
+        File out = new File(dir, "lamma-crash.txt");
+
+        try (PrintWriter writer = new PrintWriter(new FileWriter(out, true))) {
+          writer.println("=== " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()));
+          writer.println("package=" + context.getPackageName() + " sdk=" + Build.VERSION.SDK_INT + " device=" + Build.MANUFACTURER + " " + Build.MODEL);
+          writer.println("thread=" + thread.getName());
+          throwable.printStackTrace(writer);
+          writer.println();
+        }
+
+        Log.e(TAG, "Lamma crash written to " + out.getAbsolutePath(), throwable);
+      } catch (Throwable ignored) {
+      }
+    }
   }
 }
